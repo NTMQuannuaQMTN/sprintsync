@@ -4,6 +4,8 @@ harmless no-op when no integration is connected (the common case, already
 covered incidentally by every other suggestion-approval test in this
 suite passing unchanged).
 """
+
+import pytest
 import uuid
 from datetime import datetime, timezone
 
@@ -11,6 +13,9 @@ import asyncpg
 
 from src.core.config import settings
 from src.services.taskboard.notion import NotionBoardProvider
+
+
+pytestmark = pytest.mark.integration
 
 
 def _asyncpg_dsn() -> str:

@@ -20,6 +20,7 @@ from src.services.taskboard.notion import NotionBoardProvider
 # --- InternalBoardProvider (real DB) ---
 
 
+@pytest.mark.integration
 async def test_internal_provider_create_find_update_comment_round_trip(test_repo):
     async with AsyncSessionLocal() as db:
         provider = InternalBoardProvider(db, test_repo)
@@ -46,6 +47,7 @@ async def test_internal_provider_create_find_update_comment_round_trip(test_repo
         await db.commit()
 
 
+@pytest.mark.integration
 async def test_internal_provider_get_task_wrong_repo_returns_none(test_repo):
     async with AsyncSessionLocal() as db:
         provider = InternalBoardProvider(db, test_repo)

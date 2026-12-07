@@ -3,12 +3,17 @@ alternative to a GitHub-installed webhook, authenticated by a per-repo
 bearer token instead of an HMAC signature. Real DB, same client/test_repo
 fixtures as the other integration tests.
 """
+
+import pytest
 import uuid
 
 from sqlalchemy import select
 
 from src.core.database import AsyncSessionLocal
 from src.models.pull_request import PullRequest
+
+
+pytestmark = pytest.mark.integration
 
 
 def _push_payload(full_name: str) -> dict:

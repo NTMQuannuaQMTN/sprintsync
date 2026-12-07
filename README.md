@@ -213,6 +213,42 @@ cd apps/web && npx tsc --noEmit && npm run build
 See `docs/V2_TEST_REPORT.md` for the full, dated log of what was actually
 run and what it returned.
 
+### Continuous integration
+
+`.github/workflows/ci.yml` runs **backend lint and offline tests** on every
+push and pull request. Each run checks out the code, selects Python 3.11,
+installs `apps/api/requirements.txt`, runs Ruff over `src/` and `tests/`,
+then runs:
+
+```bash
+cd apps/api
+.venv/bin/python -m pytest -q --strict-markers -m "not integration" --disable-socket --allow-unix-socket
+```
+
+The current suite has 53 offline tests and 56 tests marked `integration`.
+The offline checks exercise real local logic plus mocked LLM/Notion
+boundaries; `pytest-socket` blocks TCP connections during those tests.
+Unix sockets remain allowed for asyncio's local event loop. No database,
+Supabase service key, model API key, or GitHub secret is needed in CI.
+The workflow deliberately supplies non-production settings.
+
+Tests using a database or live service must carry `pytest.mark.integration`
+(at module or test level). To run the integration group, configure a
+dedicated test database with the required Supabase auth schema/triggers
+and any required test-service credentials, then use
+`.venv/bin/python -m pytest -q -m integration`. These tests insert/delete
+rows and some use Supabase Storage, so use an isolated test project.
+An ordinary `pytest -q` still selects the complete suite.
+
+To inspect a CI run, open this repository's **Actions → CI** tab or the
+pull request's **Checks** tab. Expand the failing step to see its command
+and output. A green run covers the named backend checks only; frontend
+checks, database integration, live AI quality, and deployment are separate.
+The existing backend mypy errors are not hidden by `continue-on-error`;
+mypy is not yet included as a CI gate. To require CI before merging,
+configure the `Backend lint and offline tests` check in a branch rule
+after its first successful hosted run.
+
 ## Deployment
 
 Both apps deploy to Vercel. The API runs on Vercel's Python runtime via
@@ -231,7 +267,9 @@ monorepo root, not from inside `apps/api` or `apps/web`.
   Task-to-Notion-page-id mapping yet.
 - No UI exists yet to configure a repository's status-mapping overrides
   (the API endpoint is real: `PATCH /repositories/{id}/status-mapping`).
-- Full CI/CD (running this repo's own tests on every push) isn't set up.
+- CI runs backend lint and offline tests on pushes and pull requests;
+  database/service integration tests, frontend checks, and deployment
+  are not yet covered by this workflow.
 - The GitHub Action was verified by running its exact shell script
   locally against a live instance, not against an actual hosted GitHub
   Actions runner.

@@ -24,5 +24,6 @@ anthropic==1.0.0
 # `pytest` fails at collection (missing plugin) rather than at test time.
 pytest==9.1.1
 pytest-asyncio==1.4.0
+pytest-socket==0.7.0
 ruff==0.16.4
 mypy==2.3.1

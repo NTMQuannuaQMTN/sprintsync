@@ -4,7 +4,12 @@ call mocked at the class level (no real Notion token in this environment;
 the request-shape itself is already covered by test_taskboard.py's
 httpx.MockTransport tests).
 """
+
+import pytest
 from src.services.taskboard.notion import NotionBoardProvider
+
+
+pytestmark = pytest.mark.integration
 
 
 async def _ok_verify(self):
