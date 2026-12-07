@@ -1,6 +1,8 @@
 """Unit tests for the V2 task-matching module — pure logic, no DB/network."""
 import uuid
 
+import pytest
+
 from src.services.task_matching import find_explicit_reference, score_tasks
 from src.services.status_mapping import resolve_status, DEFAULT_STATUS_MAPPING
 
@@ -74,6 +76,19 @@ def test_changed_files_matching_task_title_boosts_confidence():
 def test_done_and_cancelled_tasks_are_never_matched():
     tasks = [_task("Implement login", status="done"), _task("Implement login", status="cancelled")]
     matches = score_tasks(["Implement login"], tasks)
+    assert matches == []
+
+
+@pytest.mark.parametrize("status", ["done", "cancelled"])
+def test_closed_task_is_not_matched_by_explicit_reference(status):
+    # Arrange
+    task_id = "a1b2c3d4-1234-4567-89ab-123456789abc"
+    task = _task("Implement login", status=status, task_id=task_id)
+
+    # Act
+    matches = score_tasks(["Fixes #a1b2c3d4"], [task])
+
+    # Assert
     assert matches == []
 
 
