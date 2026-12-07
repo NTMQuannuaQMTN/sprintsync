@@ -66,7 +66,10 @@ def score_tasks(
     files. An explicit reference short-circuits to a single high-confidence
     match; otherwise every task gets keyword/filename-overlap scoring, same
     heuristic V1 shipped with, just generalized to multiple text signals."""
-    explicit = find_explicit_reference(text_signals, tasks)
+    eligible_tasks = [
+        task for task in tasks if task.get("status") not in ("done", "cancelled")
+    ]
+    explicit = find_explicit_reference(text_signals, eligible_tasks)
     if explicit:
         return [explicit]
 
@@ -75,10 +78,7 @@ def score_tasks(
     files = changed_files or []
 
     matches: List[TaskMatch] = []
-    for task in tasks:
-        if task.get("status") in ("done", "cancelled"):
-            continue
-
+    for task in eligible_tasks:
         task_words = set(_WORD_PATTERN.findall(task["title"].lower()))
         overlap = task_words & combined_words
         if not overlap and not files:
