@@ -3,12 +3,17 @@ same fixtures as the other integration tests. These exercise pure
 DB-derived facts (stale tasks, unmatched activity, large-change outliers),
 not AI reasoning.
 """
+
+import pytest
 import uuid
 from datetime import datetime, timedelta, timezone
 
 import asyncpg
 
 from src.core.config import settings
+
+
+pytestmark = pytest.mark.integration
 
 
 def _asyncpg_dsn() -> str:

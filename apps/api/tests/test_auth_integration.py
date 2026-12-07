@@ -8,6 +8,11 @@ DATABASE_URL points at — see conftest.py for why JWT verification itself
 is bypassed rather than mocked-around.
 """
 
+import pytest
+
+
+pytestmark = pytest.mark.integration
+
 
 async def test_new_user_has_no_name_until_onboarding_sets_one(client, test_user):
     """This is the exact case apps/web/src/app/auth/callback/page.tsx

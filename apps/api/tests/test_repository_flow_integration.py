@@ -4,6 +4,8 @@ why JWT verification is bypassed via dependency override rather than a
 forged token, and test_auth_integration.py for the equivalent on the auth
 endpoints.
 """
+
+import pytest
 import hashlib
 import hmac
 import json
@@ -16,6 +18,9 @@ from sqlalchemy import select
 from src.core.config import settings
 from src.core.database import AsyncSessionLocal
 from src.models.repository import Repository
+
+
+pytestmark = pytest.mark.integration
 
 
 def _sign(payload_bytes: bytes) -> str:

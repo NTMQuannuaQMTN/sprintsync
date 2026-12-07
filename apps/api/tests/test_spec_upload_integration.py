@@ -2,11 +2,16 @@
 flow against the real database and the real Supabase Storage bucket
 (sprintsync-specs, created this pass — see CHECKLIST.md TASK 7).
 """
+
+import pytest
 import io
 
 from docx import Document
 
 from src.core.config import settings
+
+
+pytestmark = pytest.mark.integration
 
 
 def _docx_bytes(paragraphs: list[str]) -> bytes:

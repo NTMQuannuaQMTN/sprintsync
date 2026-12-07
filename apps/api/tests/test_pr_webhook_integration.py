@@ -2,6 +2,8 @@
 delivery idempotency — against the real database, same pattern as
 test_repository_flow_integration.py's push-event test.
 """
+
+import pytest
 import hashlib
 import hmac
 import json
@@ -12,6 +14,9 @@ from sqlalchemy import select
 from src.core.config import settings
 from src.core.database import AsyncSessionLocal
 from src.models.pull_request import PullRequest
+
+
+pytestmark = pytest.mark.integration
 
 
 def _sign(payload_bytes: bytes) -> str:

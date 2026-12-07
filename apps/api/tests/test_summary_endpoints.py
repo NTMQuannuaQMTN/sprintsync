@@ -2,12 +2,17 @@
 real DB, no ANTHROPIC_API_KEY in this environment so these exercise the
 heuristic fallback path end-to-end through the real HTTP layer.
 """
+
+import pytest
 import uuid
 from datetime import datetime, timezone
 
 import asyncpg
 
 from src.core.config import settings
+
+
+pytestmark = pytest.mark.integration
 
 
 def _asyncpg_dsn() -> str:
